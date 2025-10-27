@@ -1,0 +1,271 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                   COMO ADICIONAR DADOS DE TESTE FICTÍCIOS                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+🎯 SOLUÇÃO: Comando Django Customizado
+═══════════════════════════════════════════════════════════════════════════════
+
+Foi criado um comando especial para popular o banco automaticamente!
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                              MODO DE USO                                      ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+🚀 OPÇÃO 1: Popular o Banco (Recomendado)
+───────────────────────────────────────────────────────────────────────────────
+
+    python manage.py populate_db
+
+
+⚠️  OPÇÃO 2: Limpar Tudo e Popular do Zero
+───────────────────────────────────────────────────────────────────────────────
+
+    python manage.py populate_db --clear
+
+    ⚠️ ATENÇÃO: Apaga TODOS os dados (exceto superusuários)!
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                           O QUE SERÁ CRIADO                                   ║
+╚══════════════════════════════════════════════════════════════════════════════╗
+
+👥 USUÁRIOS (8)
+├── 3 Coordenadores: coordenador1, coordenador2, coordenador3
+└── 5 Técnicos: tecnico1, tecnico2, tecnico3, tecnico4, tecnico5
+    Senha de todos: senha123
+
+🏢 ESTRUTURA FÍSICA
+├── 5 Áreas (Norte, Sul, Leste, Oeste, Central)
+└── 25 Talhões (5 por área)
+
+🏛️  ESTRUTURA ORGANIZACIONAL
+├── 4 Super-Setores
+├── 12 Setores
+└── 24 Sub-Setores
+
+🔧 CATÁLOGO DE SERVIÇOS
+├── 5 Tipos de Serviço
+└── ~20 Serviços
+    ├── Manutenção (Troca de óleo, Revisão, etc.)
+    ├── Limpeza
+    ├── Instalação
+    ├── Colheita
+    └── Plantio
+
+📦 RECURSOS
+├── 3 Tipos de Recurso
+└── ~12 Recursos
+    ├── Veículos (Trator, Caminhão, etc.)
+    ├── Ferramentas (Chave, Martelo, etc.)
+    └── Equipamentos (Gerador, Compressor, etc.)
+
+📦 PRODUTOS (7)
+├── Óleo lubrificante
+├── Filtros
+├── Graxa
+├── Adubo
+└── Sementes
+
+🦺 EPIs
+├── 5 Tipos de EPI
+└── ~10 EPIs (Capacete, Luvas, Botinas, etc.)
+
+🏭 PRODUÇÕES (3)
+├── Safra 2024
+├── Manutenção Preventiva Q1
+└── Projeto Expansão Norte
+    └── Cada uma com 3 etapas
+
+📋 ORDENS DE SERVIÇO (20)
+├── OS-2024-001 até OS-2024-020
+└── Cada OS contém:
+    ├── 2-3 Serviços
+    ├── 1-2 Técnicos atribuídos
+    ├── 1-2 Recursos alocados
+    ├── Histórico de andamentos
+    └── Registros de tempo
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          PASSO A PASSO COMPLETO                               ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+1️⃣  Certifique-se que as migrações foram aplicadas
+    python manage.py migrate
+
+2️⃣  Crie um superusuário (se ainda não criou)
+    python manage.py createsuperuser
+
+3️⃣  Execute o comando de população
+    python manage.py populate_db
+
+4️⃣  Aguarde a conclusão (pode levar 10-30 segundos)
+
+5️⃣  Inicie o servidor
+    python manage.py runserver
+
+6️⃣  Acesse o sistema
+    http://localhost:8000/
+
+7️⃣  Faça login com qualquer usuário criado
+    Exemplo: coordenador1 / senha123
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                         TESTAR O SISTEMA                                      ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+🔹 Como Coordenador (coordenador1 / senha123):
+   1. Ver dashboard com 20 OSs criadas
+   2. Explorar OSs existentes
+   3. Criar nova OS
+   4. Adicionar serviços e recursos
+
+🔹 Como Técnico (tecnico1 / senha123):
+   1. Ver OSs atribuídas
+   2. Alterar status para "Em Execução"
+   3. Registrar tempos (Início, Pausa, Retomada, Fim)
+   4. Marcar como concluída
+
+🔹 Como Admin (seu superusuário):
+   1. Acessar /admin/
+   2. Explorar todos os dados criados
+   3. Editar catálogos
+   4. Ver relatórios
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                        VERIFICAR DADOS CRIADOS                                ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+python manage.py shell
+
+>>> from solicita.models import *
+>>> print(f"OSs: {OrdemServico.objects.count()}")
+>>> print(f"Serviços: {Servico.objects.count()}")
+>>> print(f"Recursos: {Recurso.objects.count()}")
+>>> 
+>>> # Ver primeira OS
+>>> os = OrdemServico.objects.first()
+>>> print(f"OS: {os.numero}")
+>>> print(f"Status: {os.get_status_atual()}")
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                            DOCUMENTAÇÃO                                       ║
+╚══════════════════════════════════════════════════════════════════════════════╗
+
+📖 Leia DADOS_TESTE.md para:
+   ✅ Detalhes completos dos dados criados
+   ✅ Lista de usuários e senhas
+   ✅ Exemplos de uso
+   ✅ Troubleshooting
+   ✅ Personalização
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          EXEMPLO DE OUTPUT                                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+C:\Users\12265587630\PRD> python manage.py populate_db
+
+Iniciando população do banco...
+Criando usuários...
+Criando áreas e talhões...
+Criando setores...
+Criando tipos e serviços...
+Criando recursos...
+Criando produtos...
+Criando EPIs...
+Criando associações...
+Criando produções e etapas...
+Criando ordens de serviço...
+Criando andamentos...
+✅ Banco populado com sucesso!
+
+============================================================
+📊 RESUMO DOS DADOS CRIADOS:
+============================================================
+👥 Usuários: 13
+🏢 Áreas: 5
+📍 Talhões: 25
+🏛️  Super-Setores: 4
+🏛️  Setores: 12
+🏛️  Sub-Setores: 24
+🔧 Tipos de Serviço: 5
+🔧 Serviços: 19
+📦 Tipos de Recurso: 3
+📦 Recursos: 12
+📦 Produtos: 7
+🦺 Tipos de EPI: 5
+🦺 EPIs: 10
+🏭 Produções: 3
+📊 Etapas: 9
+📋 Ordens de Serviço: 20
+🔄 Andamentos: 65
+⏱️  Tempos: 48
+
+============================================================
+✅ Dados de teste prontos para uso!
+============================================================
+
+👤 Credenciais dos usuários criados:
+   Coordenadores: coordenador1, coordenador2, coordenador3
+   Técnicos: tecnico1, tecnico2, tecnico3, tecnico4, tecnico5
+   Senha: senha123
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                              DICAS                                            ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+💡 Para Desenvolvimento:
+   1. Execute populate_db uma vez
+   2. Desenvolva e teste
+   3. Se precisar resetar: populate_db --clear
+
+💡 Para Demonstração:
+   1. Popule antes da demo
+   2. Dados ficam salvos
+   3. Pode reutilizar na próxima demo
+
+💡 Para Testes:
+   O comando é idempotente (pode executar várias vezes)
+   Use --clear apenas quando quiser começar do zero
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                         TROUBLESHOOTING                                       ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+❌ Erro: "No such table"
+   ➜ Execute: python manage.py migrate
+
+❌ Erro: "UNIQUE constraint failed"
+   ➜ Execute: python manage.py populate_db --clear
+
+❌ Comando não encontrado
+   ➜ Verifique estrutura de pastas:
+      solicita/management/commands/populate_db.py
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                            RESUMO                                             ║
+╚══════════════════════════════════════════════════════════════════════════════╗
+
+✅ Comando criado: python manage.py populate_db
+✅ Cria 250+ registros automaticamente
+✅ Dados realistas e prontos para uso
+✅ 8 usuários com senhas
+✅ 20 OSs completas com histórico
+✅ Associações entre modelos
+✅ Validações respeitadas
+✅ Pode executar múltiplas vezes
+✅ Opção --clear para resetar
+
+═══════════════════════════════════════════════════════════════════════════════
+
+                     🎉 PRONTO PARA TESTAR O SISTEMA!
+
+═══════════════════════════════════════════════════════════════════════════════
