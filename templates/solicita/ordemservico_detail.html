@@ -1,0 +1,340 @@
+{% extends 'base.html' %}
+
+{% block title %}OS {{ ordem.numero }} - Sistema Solicita{% endblock %}
+
+{% block content %}
+<!-- Cabeçalho -->
+<div class="row mb-4">
+    <div class="col">
+        <h1>
+            <i class="bi bi-clipboard-check"></i> Ordem de Serviço: {{ ordem.numero }}
+        </h1>
+        <p class="lead">{{ ordem.producao.nome }}</p>
+    </div>
+    <div class="col-auto">
+        {% if status_atual %}
+        <span class="status-badge status-{{ status_atual.status }}" style="font-size: 1.2rem;">
+            {{ status_atual.get_status_display }}
+        </span>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Informações Básicas -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Informações Básicas</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Número:</dt>
+                    <dd class="col-sm-8"><strong>{{ ordem.numero }}</strong></dd>
+                    
+                    <dt class="col-sm-4">Produção:</dt>
+                    <dd class="col-sm-8">{{ ordem.producao.nome }}</dd>
+                    
+                    <dt class="col-sm-4">Local:</dt>
+                    <dd class="col-sm-8">{{ ordem.talhao }}</dd>
+                    
+                    <dt class="col-sm-4">Área:</dt>
+                    <dd class="col-sm-8">{{ ordem.talhao.area.nome }}</dd>
+                    
+                    <dt class="col-sm-4">Solicitante:</dt>
+                    <dd class="col-sm-8">{{ ordem.solicitante.get_full_name|default:ordem.solicitante.username }}</dd>
+                    
+                    <dt class="col-sm-4">Data Prevista:</dt>
+                    <dd class="col-sm-8">{{ ordem.data_prevista|date:"d/m/Y"|default:"-" }}</dd>
+                    
+                    <dt class="col-sm-4">Cadastrada em:</dt>
+                    <dd class="col-sm-8">{{ ordem.data_cadastro|date:"d/m/Y H:i" }}</dd>
+                    
+                    {% if ordem.descricao %}
+                    <dt class="col-sm-4">Descrição:</dt>
+                    <dd class="col-sm-8">{{ ordem.descricao }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'solicita:ordemservico_update' ordem.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+                <a href="{% url 'solicita:ordemservico_list' %}" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Voltar
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <!-- Status Atual -->
+        <div class="card mb-3">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-flag"></i> Status Atual</h5>
+            </div>
+            <div class="card-body">
+                {% if status_atual %}
+                <p class="mb-2">
+                    <span class="status-badge status-{{ status_atual.status }}" style="font-size: 1.1rem;">
+                        {{ status_atual.get_status_display }}
+                    </span>
+                </p>
+                <p class="mb-0 text-muted">
+                    <small>Atualizado em: {{ status_atual.data_cadastro|date:"d/m/Y H:i" }}</small>
+                </p>
+                {% if status_atual.observacoes %}
+                <p class="mt-2 mb-0">{{ status_atual.observacoes }}</p>
+                {% endif %}
+                {% else %}
+                <p class="text-muted mb-0">Nenhum status registrado</p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'solicita:andamento_create' ordem.pk %}" class="btn btn-success btn-sm">
+                    <i class="bi bi-arrow-repeat"></i> Alterar Status
+                </a>
+            </div>
+        </div>
+        
+        <!-- Ações Rápidas -->
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> Ações</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'solicita:os_servico_create' ordem.pk %}" class="btn btn-outline-primary">
+                        <i class="bi bi-plus"></i> Adicionar Serviço
+                    </a>
+                    <a href="{% url 'solicita:os_recurso_create' ordem.pk %}" class="btn btn-outline-primary">
+                        <i class="bi bi-plus"></i> Adicionar Recurso
+                    </a>
+                    <a href="{% url 'solicita:andamento_create' ordem.pk %}" class="btn btn-outline-success">
+                        <i class="bi bi-arrow-repeat"></i> Alterar Status
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Ações Rápidas de Execução -->
+        {% if status_atual %}
+        <div class="card mt-3">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="bi bi-lightning-charge"></i> Ações Rápidas</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if status_atual.status == 'aguardando' %}
+                    <a href="{% url 'solicita:acao_rapida_tempo' ordem.pk 'iniciar' %}" 
+                       class="btn btn-success btn-lg">
+                        <i class="bi bi-play-circle-fill"></i> Iniciar Execução
+                    </a>
+                    {% elif status_atual.status == 'em_execucao' %}
+                        {% with ultimo_tempo=status_atual.tempos.last %}
+                        {% if ultimo_tempo %}
+                            {% if ultimo_tempo.tipo == 'inicio' or ultimo_tempo.tipo == 'retomada' %}
+                            <a href="{% url 'solicita:acao_rapida_tempo' ordem.pk 'pausar' %}" 
+                               class="btn btn-warning btn-lg">
+                                <i class="bi bi-pause-circle-fill"></i> Pausar
+                            </a>
+                            <a href="{% url 'solicita:acao_rapida_tempo' ordem.pk 'finalizar' %}" 
+                               class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle-fill"></i> Finalizar OS
+                            </a>
+                            {% elif ultimo_tempo.tipo == 'pausa' %}
+                            <a href="{% url 'solicita:acao_rapida_tempo' ordem.pk 'retomar' %}" 
+                               class="btn btn-info btn-lg">
+                                <i class="bi bi-arrow-clockwise"></i> Retomar
+                            </a>
+                            {% endif %}
+                        {% else %}
+                        <a href="{% url 'solicita:acao_rapida_tempo' ordem.pk 'iniciar' %}" 
+                           class="btn btn-success btn-lg">
+                            <i class="bi bi-play-circle-fill"></i> Registrar Início
+                        </a>
+                        {% endif %}
+                        {% endwith %}
+                    {% elif status_atual.status == 'concluida' %}
+                    <div class="alert alert-success mb-0">
+                        <i class="bi bi-check-circle"></i> OS concluída
+                    </div>
+                    {% elif status_atual.status == 'cancelada' %}
+                    <div class="alert alert-danger mb-0">
+                        <i class="bi bi-x-circle"></i> OS cancelada
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Serviços -->
+<div class="card mb-4">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0">
+            <i class="bi bi-wrench"></i> Serviços
+            <a href="{% url 'solicita:os_servico_create' ordem.pk %}" 
+               class="btn btn-sm btn-light float-end">
+                <i class="bi bi-plus"></i> Adicionar
+            </a>
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if servicos %}
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Serviço</th>
+                        <th>Tipo</th>
+                        <th>Data Prevista</th>
+                        <th>Pessoas Atribuídas</th>
+                        <th>Observações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for os_servico in servicos %}
+                    <tr>
+                        <td><strong>{{ os_servico.servico.nome }}</strong></td>
+                        <td>{{ os_servico.servico.tipo_servico.nome }}</td>
+                        <td>{{ os_servico.data_prevista|date:"d/m/Y"|default:"-" }}</td>
+                        <td>
+                            {% for pessoa_attr in os_servico.pessoas_atribuidas.all %}
+                            <span class="badge bg-secondary">
+                                {{ pessoa_attr.pessoa.get_full_name|default:pessoa_attr.pessoa.username }}
+                            </span>
+                            {% empty %}
+                            <span class="text-muted">-</span>
+                            {% endfor %}
+                        </td>
+                        <td>{{ os_servico.observacoes|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center mb-0">Nenhum serviço adicionado a esta OS</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Recursos -->
+<div class="card mb-4">
+    <div class="card-header bg-warning">
+        <h5 class="mb-0">
+            <i class="bi bi-box"></i> Recursos
+            <a href="{% url 'solicita:os_recurso_create' ordem.pk %}" 
+               class="btn btn-sm btn-dark float-end">
+                <i class="bi bi-plus"></i> Adicionar
+            </a>
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if recursos %}
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Recurso</th>
+                        <th>Tipo</th>
+                        <th>Quantidade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for os_recurso in recursos %}
+                    <tr>
+                        <td><strong>{{ os_recurso.recurso.nome }}</strong></td>
+                        <td>{{ os_recurso.recurso.tipo_recurso.nome }}</td>
+                        <td>{{ os_recurso.quantidade }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center mb-0">Nenhum recurso adicionado a esta OS</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Histórico de Andamentos -->
+<div class="card">
+    <div class="card-header bg-dark text-white">
+        <h5 class="mb-0"><i class="bi bi-clock-history"></i> Histórico de Andamentos</h5>
+    </div>
+    <div class="card-body">
+        {% if andamentos %}
+        <div class="timeline">
+            {% for andamento in andamentos %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="mb-1">
+                                <span class="status-badge status-{{ andamento.status }}">
+                                    {{ andamento.get_status_display }}
+                                </span>
+                            </h6>
+                            <p class="text-muted mb-2">
+                                <small>
+                                    <i class="bi bi-calendar"></i> {{ andamento.data_cadastro|date:"d/m/Y H:i" }}
+                                </small>
+                            </p>
+                            {% if andamento.observacoes %}
+                            <p class="mb-2">{{ andamento.observacoes }}</p>
+                            {% endif %}
+                            
+                            <!-- Responsáveis -->
+                            {% if andamento.pessoas_responsaveis.all %}
+                            <p class="mb-2">
+                                <strong>Responsáveis:</strong>
+                                {% for pessoa_resp in andamento.pessoas_responsaveis.all %}
+                                <span class="badge bg-info">
+                                    {{ pessoa_resp.pessoa.get_full_name|default:pessoa_resp.pessoa.username }}
+                                </span>
+                                {% endfor %}
+                            </p>
+                            {% endif %}
+                            
+                            <!-- Eventos de Tempo -->
+                            {% if andamento.tempos.all %}
+                            <div class="mt-2">
+                                <strong>Eventos de Tempo:</strong>
+                                <ul class="list-unstyled ms-3 mt-1">
+                                    {% for tempo in andamento.tempos.all %}
+                                    <li>
+                                        <i class="bi bi-clock"></i>
+                                        <strong>{{ tempo.get_tipo_display }}:</strong>
+                                        {{ tempo.data_hora|date:"d/m/Y H:i" }}
+                                        {% if tempo.observacoes %}
+                                        <small class="text-muted">({{ tempo.observacoes }})</small>
+                                        {% endif %}
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            {% if andamento == status_atual and andamento.status == 'em_execucao' %}
+                            <a href="{% url 'solicita:tempo_create' andamento.pk %}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-clock"></i> Registrar Tempo
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted text-center mb-0">Nenhum andamento registrado</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

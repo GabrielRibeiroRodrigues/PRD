@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}Adicionar Recurso - OS {{ ordem.numero }} - Sistema Solicita{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>
+            <i class="bi bi-plus-circle"></i> Adicionar Recurso
+        </h1>
+        <p class="lead">OS {{ ordem.numero }} - {{ ordem.producao.nome }}</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.recurso.id_for_label }}" class="form-label">
+                            Recurso <span class="text-danger">*</span>
+                        </label>
+                        {{ form.recurso }}
+                        {% if form.recurso.errors %}
+                        <div class="text-danger">
+                            {{ form.recurso.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.quantidade.id_for_label }}" class="form-label">
+                            Quantidade <span class="text-danger">*</span>
+                        </label>
+                        {{ form.quantidade }}
+                        {% if form.quantidade.errors %}
+                        <div class="text-danger">
+                            {{ form.quantidade.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Adicionar
+                        </button>
+                        <a href="{% url 'solicita:ordemservico_detail' ordem.pk %}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-info-circle"></i> Informação
+                </h5>
+                <p class="mb-0">
+                    Selecione o recurso necessário para a execução desta ordem e 
+                    especifique a quantidade necessária.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

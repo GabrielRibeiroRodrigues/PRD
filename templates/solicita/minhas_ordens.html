@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}Minhas Ordens - Sistema Solicita{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>
+            <i class="bi bi-person-badge"></i> Minhas Ordens de Serviço
+        </h1>
+        <p class="lead">OSs onde você está envolvido como solicitante, executor ou responsável</p>
+    </div>
+    <div class="col-auto">
+        <a href="{% url 'solicita:ordemservico_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nova Ordem
+        </a>
+    </div>
+</div>
+
+<!-- Estatísticas -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> 
+            <strong>Total de OSs:</strong> {{ total }}
+        </div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label for="status" class="form-label">Filtrar por Status</label>
+                <select class="form-control" id="status" name="status">
+                    <option value="">Todos</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" 
+                            {% if request.GET.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de Minhas Ordens -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Produção</th>
+                        <th>Local</th>
+                        <th>Solicitante</th>
+                        <th>Status</th>
+                        <th>Data Prevista</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ordem in minhas_ordens %}
+                    <tr>
+                        <td><strong>{{ ordem.numero }}</strong></td>
+                        <td>{{ ordem.producao.nome }}</td>
+                        <td>{{ ordem.talhao }}</td>
+                        <td>
+                            {{ ordem.solicitante.get_full_name|default:ordem.solicitante.username }}
+                            {% if ordem.solicitante == user %}
+                            <span class="badge bg-primary">Você</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% with status=ordem.get_status_atual %}
+                            {% if status %}
+                            <span class="status-badge status-{{ status.status }}">
+                                {{ status.get_status_display }}
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">Sem status</span>
+                            {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td>{{ ordem.data_prevista|date:"d/m/Y"|default:"-" }}</td>
+                        <td>
+                            <a href="{% url 'solicita:ordemservico_detail' ordem.pk %}" 
+                               class="btn btn-sm btn-outline-primary" 
+                               title="Ver detalhes">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            
+                            {% with status=ordem.get_status_atual %}
+                            {% if status %}
+                                <!-- Botões de ação rápida baseados no status -->
+                                {% if status.status == 'aguardando' %}
+                                <a href="{% url 'solicita:acao_rapida_tempo' ordem.pk 'iniciar' %}" 
+                                   class="btn btn-sm btn-success" 
+                                   title="Iniciar">
+                                    <i class="bi bi-play-circle"></i>
+                                </a>
+                                {% elif status.status == 'em_execucao' %}
+                                    {% with ultimo_tempo=status.tempos.last %}
+                                    {% if ultimo_tempo.tipo == 'inicio' or ultimo_tempo.tipo == 'retomada' %}
+                                    <a href="{% url 'solicita:acao_rapida_tempo' ordem.pk 'pausar' %}" 
+                                       class="btn btn-sm btn-warning" 
+                                       title="Pausar">
+                                        <i class="bi bi-pause-circle"></i>
+                                    </a>
+                                    <a href="{% url 'solicita:acao_rapida_tempo' ordem.pk 'finalizar' %}" 
+                                       class="btn btn-sm btn-success" 
+                                       title="Finalizar">
+                                        <i class="bi bi-check-circle"></i>
+                                    </a>
+                                    {% elif ultimo_tempo.tipo == 'pausa' %}
+                                    <a href="{% url 'solicita:acao_rapida_tempo' ordem.pk 'retomar' %}" 
+                                       class="btn btn-sm btn-info" 
+                                       title="Retomar">
+                                        <i class="bi bi-arrow-clockwise"></i>
+                                    </a>
+                                    {% endif %}
+                                    {% endwith %}
+                                {% endif %}
+                            {% endif %}
+                            {% endwith %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p class="mt-2">Você não está envolvido em nenhuma ordem de serviço ainda</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Legenda de Ações -->
+<div class="card mt-4">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0"><i class="bi bi-info-circle"></i> Ações Rápidas</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <button class="btn btn-sm btn-success" disabled>
+                    <i class="bi bi-play-circle"></i>
+                </button>
+                <strong>Iniciar:</strong> Inicia a execução da OS
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-sm btn-warning" disabled>
+                    <i class="bi bi-pause-circle"></i>
+                </button>
+                <strong>Pausar:</strong> Pausa temporariamente
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-sm btn-info" disabled>
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+                <strong>Retomar:</strong> Retoma após pausa
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-sm btn-success" disabled>
+                    <i class="bi bi-check-circle"></i>
+                </button>
+                <strong>Finalizar:</strong> Conclui a OS
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

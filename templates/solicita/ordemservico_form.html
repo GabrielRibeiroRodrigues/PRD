@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Editar{% else %}Nova{% endif %} Ordem de Serviço - Sistema Solicita{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>
+            <i class="bi bi-{% if object %}pencil{% else %}plus-circle{% endif %}"></i>
+            {% if object %}Editar{% else %}Nova{% endif %} Ordem de Serviço
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.numero.id_for_label }}" class="form-label">
+                            Número da OS <span class="text-danger">*</span>
+                        </label>
+                        {{ form.numero }}
+                        {% if form.numero.errors %}
+                        <div class="text-danger">
+                            {{ form.numero.errors }}
+                        </div>
+                        {% endif %}
+                        <small class="form-text text-muted">
+                            Identificador único da ordem de serviço
+                        </small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.producao.id_for_label }}" class="form-label">
+                            Produção <span class="text-danger">*</span>
+                        </label>
+                        {{ form.producao }}
+                        {% if form.producao.errors %}
+                        <div class="text-danger">
+                            {{ form.producao.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.talhao.id_for_label }}" class="form-label">
+                            Local (Talhão) <span class="text-danger">*</span>
+                        </label>
+                        {{ form.talhao }}
+                        {% if form.talhao.errors %}
+                        <div class="text-danger">
+                            {{ form.talhao.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.data_prevista.id_for_label }}" class="form-label">
+                            Data Prevista
+                        </label>
+                        {{ form.data_prevista }}
+                        {% if form.data_prevista.errors %}
+                        <div class="text-danger">
+                            {{ form.data_prevista.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.descricao.id_for_label }}" class="form-label">
+                            Descrição
+                        </label>
+                        {{ form.descricao }}
+                        {% if form.descricao.errors %}
+                        <div class="text-danger">
+                            {{ form.descricao.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Salvar
+                        </button>
+                        <a href="{% if object %}{% url 'solicita:ordemservico_detail' object.pk %}{% else %}{% url 'solicita:ordemservico_list' %}{% endif %}" 
+                           class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-info-circle"></i> Instruções
+                </h5>
+                <ul class="mb-0">
+                    <li>Preencha todos os campos obrigatórios (*)</li>
+                    <li>O número da OS deve ser único</li>
+                    <li>Selecione a produção relacionada</li>
+                    <li>Escolha o local (talhão) onde o serviço será executado</li>
+                    <li>Após criar, você poderá adicionar serviços e recursos</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

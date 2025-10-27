@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Relatório de Ordens - Sistema Solicita{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1>
+            <i class="bi bi-file-earmark-text"></i> Relatório de Ordens de Serviço
+        </h1>
+    </div>
+    <div class="col-auto">
+        <button onclick="window.print()" class="btn btn-outline-primary">
+            <i class="bi bi-printer"></i> Imprimir
+        </button>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label for="data_inicio" class="form-label">Data Início</label>
+                <input type="date" class="form-control" id="data_inicio" name="data_inicio" 
+                       value="{{ request.GET.data_inicio }}">
+            </div>
+            <div class="col-md-3">
+                <label for="data_fim" class="form-label">Data Fim</label>
+                <input type="date" class="form-control" id="data_fim" name="data_fim" 
+                       value="{{ request.GET.data_fim }}">
+            </div>
+            <div class="col-md-3">
+                <label for="producao" class="form-label">Produção</label>
+                <select class="form-control" id="producao" name="producao">
+                    <option value="">Todas</option>
+                    {% for producao in producoes %}
+                    <option value="{{ producao.id }}" 
+                            {% if request.GET.producao == producao.id|stringformat:"s" %}selected{% endif %}>
+                        {{ producao.nome }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="status" class="form-label">Status</label>
+                <select class="form-control" id="status" name="status">
+                    <option value="">Todos</option>
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" 
+                            {% if request.GET.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Resumo -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="alert alert-info">
+            <strong>Total de registros:</strong> {{ ordens.count }}
+        </div>
+    </div>
+</div>
+
+<!-- Tabela de Resultados -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Número</th>
+                        <th>Produção</th>
+                        <th>Local</th>
+                        <th>Área</th>
+                        <th>Solicitante</th>
+                        <th>Status</th>
+                        <th>Data Prevista</th>
+                        <th>Data Cadastro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ordem in ordens %}
+                    <tr>
+                        <td><strong>{{ ordem.numero }}</strong></td>
+                        <td>{{ ordem.producao.nome }}</td>
+                        <td>{{ ordem.talhao.nome }}</td>
+                        <td>{{ ordem.talhao.area.nome }}</td>
+                        <td>{{ ordem.solicitante.get_full_name|default:ordem.solicitante.username }}</td>
+                        <td>
+                            {% with status=ordem.get_status_atual %}
+                            {% if status %}
+                            <span class="status-badge status-{{ status.status }}">
+                                {{ status.get_status_display }}
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary">-</span>
+                            {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td>{{ ordem.data_prevista|date:"d/m/Y"|default:"-" }}</td>
+                        <td>{{ ordem.data_cadastro|date:"d/m/Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted">
+                            Nenhum registro encontrado com os filtros aplicados
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style media="print">
+    .navbar, .btn, footer, .card-body form { display: none; }
+    .card { border: none; box-shadow: none; }
+</style>
+{% endblock %}
